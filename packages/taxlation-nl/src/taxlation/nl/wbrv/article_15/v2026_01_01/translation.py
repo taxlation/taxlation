@@ -1,10 +1,10 @@
 from dataclasses import dataclass
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel15:
   """
-  Dataclass voor artikel 15 WBRV
+  Class voor artikel 15 WBRV
   """
 
   @dataclass
@@ -29,52 +29,98 @@ class Artikel15:
       aanhorigheden_waarde: int = 0 # Waarde gelijktijdige verkrijging aanhorigheden.
 
       @property
-      def verkrijging_woning(self) -> Result:
+      def verkrijging_woning(self) -> Legislation:
         if (self.woning == True):
-          return Result("Artikel 15, lid 1, onderdeel p, WBRV", True, "Woning verkregen.")
+          return Legislation(
+            origin = "Artikel 15 lid 1 onderdeel p WBRV", 
+            result = True,
+            explanation = "Woning verkregen.")
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, WBRV", False, "Geen woning verkregen.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, WBRV", 
+            result = False, 
+            explanation = "Geen woning verkregen.")
 
       @property
-      def subonderdeel_1(self) -> Result:
+      def subonderdeel_1(self) -> Legislation:
         if (self.verkrijger_natuurlijk_persoon == True and self.verkrijger_leeftijd >= 18 and self.verkrijger_leeftijd < 35):
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 1, WBRV", True, "Verkrijger meerderjarig natuurlijk persoon jonger dan vijfendertig jaar.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 1, WBRV", 
+            result = True, 
+            explanation = "Verkrijger meerderjarig natuurlijk persoon jonger dan vijfendertig jaar.")
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 1, WBRV", False, "Verkrijger geen meerderjarig natuurlijk persoon jonger dan vijfendertig jaar.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 1, WBRV", 
+            result = False,
+            explanation ="Verkrijger geen meerderjarig natuurlijk persoon jonger dan vijfendertig jaar.")
 
       @property
-      def subonderdeel_2(self) -> Result:
+      def subonderdeel_2(self) -> Legislation:
         if (self.verkrijger_vrijstelling_niet_eerder_toegepast == True and self.verkrijger_niet_eerder_toegepast_verklaring == True):
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 2, WBRV", True, "Verkrijger heeft vrijstelling niet eerder toegepast en heeft dit verklaard.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 2, WBRV", 
+            result = True,
+            explanation = "Verkrijger heeft vrijstelling niet eerder toegepast en heeft dit verklaard.")
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 2, WBRV", False, "Verkrijger heeft vrijstelling eerder toegepast of heeft dit niet verklaard.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 2, WBRV", 
+            result = False,
+            explanation = "Verkrijger heeft vrijstelling eerder toegepast of heeft dit niet verklaard.")
         
       @property
-      def subonderdeel_3(self) -> Result:
+      def subonderdeel_3(self) -> Legislation:
         if (self.verkrijger_woning_hoofdverblijf == True and self.verkrijger_hoofdverblijf_verklaring == True):
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 3, WBRV", True, "Verkrijger gaat woning anders dan tijdelijk als hoofdverblijf gebruiken en heeft dit verklaard.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 3, WBRV",
+            result = True,
+            explanation = "Verkrijger gaat woning anders dan tijdelijk als hoofdverblijf gebruiken en heeft dit verklaard.")
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 3, WBRV", False, "Verkrijger gaat woning niet anders dan tijdelijk als hoofdverblijf gebruiken of heeft dit niet verklaard.")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 3, WBRV", 
+            result = False,
+            explanation = "Verkrijger gaat woning niet anders dan tijdelijk als hoofdverblijf gebruiken of heeft dit niet verklaard.")
 
       @property
-      def subonderdeel_4(self) -> Result:
+      def subonderdeel_4(self) -> Legislation:
         if (self.woning_waarde + self.aanhorigheden_waarde) <= 555000:
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 4, WBRV", True, "Het totaal van de waarde van de woning en tot die woning behorende aanhorigheden komt niet uit boven de woningwaardegrens")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 4, WBRV", 
+            result = True,
+            explanation = "Het totaal van de waarde van de woning en tot die woning behorende aanhorigheden komt niet uit boven de woningwaardegrens")
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, subonderdeel 4, WBRV", False, "Het totaal van de waarde van de woning en tot die woning behorende aanhorigheden komt uit boven de woningwaardegrens")
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p, subonderdeel 4, WBRV", 
+            result = False,
+            explanation = "Het totaal van de waarde van de woning en tot die woning behorende aanhorigheden komt uit boven de woningwaardegrens")
 
       @property
-      def startersvrijstelling(self) -> Result:
+      def startersvrijstelling(self) -> Legislation:
         if (self.verkrijging_woning and self.subonderdeel_1 and self.subonderdeel_2 and self.subonderdeel_3 and self.subonderdeel_4):
-          return Result("Artikel 15, lid 1, onderdeel p, WBRV", True, "Startersvrijstelling van toepassing", (self.verkrijging_woning, self.subonderdeel_1, self.subonderdeel_2, self.subonderdeel_3, self.subonderdeel_4))
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p", 
+            result = True, 
+            explanation = "Startersvrijstelling van toepassing", 
+            trail = (self.verkrijging_woning, self.subonderdeel_1, self.subonderdeel_2, self.subonderdeel_3, self.subonderdeel_4))
         else:
-          return Result("Artikel 15, lid 1, onderdeel p, WBRV", False, "Startersvrijstelling niet van toepassing", (self.verkrijging_woning, self.subonderdeel_1, self.subonderdeel_2, self.subonderdeel_3, self.subonderdeel_4))
+          return Legislation(
+            origin = "Artikel 15, lid 1, onderdeel p", 
+            result = False, 
+            explanation = "Startersvrijstelling niet van toepassing", 
+            trail = (self.verkrijging_woning, self.subonderdeel_1, self.subonderdeel_2, self.subonderdeel_3, self.subonderdeel_4))
 
-    onderdeel_p: OnderdeelP 
+    onderdeel_p: OnderdeelP
 
     @property
-    def vrijstelling(self) -> Result:
+    def vrijstelling(self) -> Legislation:
       if (self.onderdeel_p.startersvrijstelling):
-        return Result("Artikel 15 lid 1 WBRV", True, "Vrijstelling van toepassing", (self.onderdeel_p.startersvrijstelling,))
+        return Legislation(
+          origin = "Artikel 15, lid 1, WBRV", 
+          result = True, 
+          explanation = "Vrijstelling van toepassing", 
+          trail = (self.onderdeel_p.startersvrijstelling))
       else:
-        return Result("Artikel 15 lid 1 WBRV", False, "Geen vrijstelling van toepassing", (self.onderdeel_p.startersvrijstelling,))
+        return Legislation(
+          origin = "Artikel 15, lid 1, WBRV", 
+          result = False, 
+          explanation = "Geen vrijstelling van toepassing", 
+          trail = (self.onderdeel_p.startersvrijstelling))

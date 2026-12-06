@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from datetime import date, timedelta
 
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel6_9:
@@ -31,9 +31,17 @@ class Artikel6_9:
       """
 
       if self.ontvangstdatum_bezwaar_beroepschrift <= self.einddatum_indieningstermijn:
-        return Result("Artikel 6:9 lid 1 Awb", True, "Bezwaar- of beroepschrift is tijdig ingediend.")
+        return Legislation(
+          origin = "Artikel 6:9 lid 1 Awb", 
+          result = True, 
+          explanation = "Bezwaar- of beroepschrift is tijdig ingediend."
+          )
       else:
-        return Result("Artikel 6:9 lid 2 Awb", False, "Bezwaar- of beroepschrift is niet tijdig ingediend.")
+        return Legislation(
+          origin = "Artikel 6:9 lid 2 Awb", 
+          result = False,
+          explanation = "Bezwaar- of beroepschrift is niet tijdig ingediend."
+          )
 
   @dataclass
   class Lid2:
@@ -61,13 +69,29 @@ class Artikel6_9:
       if self.verzending_per_post:
         if self.datum_terpostbezorging_bezwaar_beroepschrift <= self.einddatum_indieningstermijn:
           if self.ontvangstdatum_bezwaar_beroepschrift <= (self.einddatum_indieningstermijn + timedelta(weeks=1)):
-            return Result("Artikel 6:9 lid 2 Awb", True, "Bezwaar- of beroepschrift tijdig ingediend.")
+            return Legislation(
+              origin = "Artikel 6:9 lid 2 Awb", 
+              result = True, 
+              explanation = "Bezwaar- of beroepschrift tijdig ingediend."
+              )
           else:
-            return Result("Artikel 6:9 lid 2 Awb", False, "Bezwaar- of beroepschrift niet tijdig ontvangen.")
+            return Legislation(
+              origin = "Artikel 6:9 lid 2 Awb", 
+              result = False, 
+              explanation = "Bezwaar- of beroepschrift niet tijdig ontvangen."
+              )
         else:
-          return Result("Artikel 6:9 lid 2 Awb", False, "Bezwaar- of beroepschrift niet tijdig verzonden.")
+          return Legislation(
+            origin = "Artikel 6:9 lid 2 Awb", 
+            result = False, 
+            explanation = "Bezwaar- of beroepschrift niet tijdig verzonden."
+            )
       else:
-        return Result("Artikel 6:9 lid 2 Awb", False, "Bezwaar- of beroepschrift niet ter post bezorgd.")
+        return Legislation(
+          origin = "Artikel 6:9 lid 2 Awb", 
+          result = False,
+          explanation = "Bezwaar- of beroepschrift niet ter post bezorgd."
+          )
         
 
 

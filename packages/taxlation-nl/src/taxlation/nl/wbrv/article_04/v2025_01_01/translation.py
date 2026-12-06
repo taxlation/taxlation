@@ -1,6 +1,6 @@
 #import dataclasses module
 from dataclasses import dataclass
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel4:
@@ -40,15 +40,27 @@ class Artikel4:
       @property
       def onroerendezaakrechtspersoon(self):
         if self.aandelen_rechtspersoon and self.bezitseis() and self.doeleis():
-          return Result("Artikel 4 lid 1 onderdeel a WBRV", True, "Aangemerkt als fictieve onroerende zaak.")
+          return Legislation(
+             origin = "Artikel 4 lid 1 onderdeel a WBRV", 
+             result = True, 
+             explanation = "Aangemerkt als fictieve onroerende zaak.")
         else:
-          return Result("Artikel 4 lid 1 onderdeel a WBRV", False,"Niet aangemerkt als fictieve onroerende zaak.")
+          return Legislation(
+             origin = "Artikel 4 lid 1 onderdeel a WBRV", 
+             result = False,
+             explanation = "Niet aangemerkt als fictieve onroerende zaak.")
 
     onderdeel_a: OnderdeelA
 
     @property
-    def fictieve_onroerende_zaken(self) -> Result:
+    def fictieve_onroerende_zaken(self) -> Legislation:
       if self.onderdeel_a.onroerendezaakrechtspersoon:
-         return Result("Artikel 4 lid 1 WBRV", True, "Mede aangemerkt als zaken als bedoeld in artikel 2.")
+         return Legislation(
+            origin = "Artikel 4 lid 1 WBRV", 
+            result = True, 
+            explanation = "Mede aangemerkt als zaken als bedoeld in artikel 2.")
       else:
-         return Result("Artikel 4 lid 1 WBRV", False, "Niet mede aangemerkt als zaken als bedoeld in artikel 2.")
+         return Legislation(
+            origin = "Artikel 4 lid 1 WBRV", 
+            result = False, 
+            explanation = "Niet mede aangemerkt als zaken als bedoeld in artikel 2.")
