@@ -13,4 +13,4 @@ atw_art_1 = atw.Artikel1(
 )
 
 print("Verlenging van termijn", atw_art_1.lid_1.verlenging_wettelijke_termijn)
-print("Ongedaan maken van verlenging van termijn", atw_art_1.lid_2.vorige_lid_geldt_niet)
+print("Ongedaan maken van verlenging van termijn", atw_art_1.lid_2.vorige_lid_geldt_niet.trail)

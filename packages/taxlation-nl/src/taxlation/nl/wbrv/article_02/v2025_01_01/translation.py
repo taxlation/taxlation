@@ -1,6 +1,6 @@
 #import datackasses module
 from dataclasses import dataclass
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel2:  
@@ -29,6 +29,12 @@ class Artikel2:
         bool
       """
       if self.verkrijging and self.in_nederland_gelegen and (self.onroerende_zaken or self.rechten_onroerende_zaken_onderworpen):
-        return Result("Art. 2 lid 1 WBRV", True, "Overdrachtsbelasting wordt geheven.")
+        return Legislation(
+          origin = "Art. 2 lid 1 WBRV", 
+          result = True,
+          explanation = "Overdrachtsbelasting wordt geheven.")
       else:
-        return Result("Art. 2 lid 1 WBRV", False, "Geen overdrachtsbelasting wordt geheven.")
+        return Legislation(
+          origin = "Art. 2 lid 1 WBRV", 
+          result = False, 
+          explanation = "Geen overdrachtsbelasting wordt geheven.")

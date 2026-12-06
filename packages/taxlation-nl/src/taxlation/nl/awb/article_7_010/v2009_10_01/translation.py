@@ -4,7 +4,7 @@ from dataclasses import dataclass
 #import datetime module
 from datetime import date, timedelta
 
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel7_10:
@@ -17,11 +17,11 @@ class Artikel7_10:
     """
     Dataclass voor artikel 7:10 lid 1 Awb
     """
-    datum_einde_bezwaartermijn: date # datum waarop de bezwaartermijn is verstreken 
+    einddatum_indieningstermijn_bezwaar: date # datum waarop de indieningstermijn van het bezwaar is verstreken 
     commissie_ingesteld: bool # commissie ingesteld als bedoeld in artikel 7:13
 
     @property
-    def termijn_beslissing_bezwaar(self):
+    def beslistermijn(self):
       """
       Bepaalt aan de hand van of een adviescommissie is ingesteld of de beslistermijn van zes werken of twaalf weken van toepassing is.
       
@@ -29,24 +29,44 @@ class Artikel7_10:
         timedelta: De termijn van een beslissing op een bezwaar.
       """
       if (self.commissie_ingesteld):
-        termijn_beslissing_bezwaar = timedelta(weeks=12)
+        beslistermijn = timedelta(weeks=12)
       else:
-        termijn_beslissing_bezwaar = timedelta(weeks=6)
+        beslistermijn = timedelta(weeks=6)
 
-      return Result("Artikel 7:10 lid 1 Awb", termijn_beslissing_bezwaar, "Termijn beslissing op bezwaar",)
+      return Legislation(
+        origin = "Artikel 7:10 lid 1 Awb", 
+        result = beslistermijn,
+        explanation = "Termijn beslissing op bezwaar",)
+
+    def einddatum_beslistermijn(self):
+      """
+      Bepaalt de einddatum an de beslistermijn volgens artikel 7:10 lid 1 Awb.
+
+      Geeft terug:
+        date: De einddatum van een beslissing op een bezwaar.
+      """
+
+      einddatum_beslistermijn = self.einddatum_indieningstermijn_bezwaar + timedelta(days=1) + self.beslistermijn.result
+
+      return Legislation(
+        origin = "Artikel 7:10 lid 1 Awb",
+        result = einddatum_beslistermijn,
+        explanation = "Einddatum beslissing op bezwaar",
+        trail = self.beslistermijn,
+        )
 
   @dataclass
   class Lid2:
     """
     Dataclass voor artikel 7:10 lid 2 Awb
     """ 
-    datum_einde_bezwaartermijn: date # datum waarop de bezwaartermijn is verstreken  
+    einddatum_indieningstermijn: date # datum waarop de bezwaartermijn is verstreken  
     datum_verzoek_verzuim: date = None # de dag waarop de indiener is verzocht een verzuim als bedoeld in artikel 6:6 te herstellen
     termijn_verzoek_verzuim: timedelta = timedelta(days=0) # de voor het herstel van het verzuim gestelde termijn
     datum_herstel_verzuim: date = None # de dag waarop het verzuim is hersteld
 
     @property
-    def termijn_opgeschort(self):
+    def beslistermijn_opgeschort(self):
       """
       Schort de beslistermijn op in geval de indiener van het bezwaarschrift wordt verzocht een verzuim als bedoeld in artikel 6:6 te herstellen en hiervoor een termijn wordt meegegeven.
 
@@ -57,37 +77,45 @@ class Artikel7_10:
       Geeft terug:
         timedelta: De termijn van het opschorten van de beslistermijn.
       """
-      termijn_opgeschort = timedelta(days=0)
+      beslistermijn_opgeschort = timedelta(days=0)
 
       if (self.datum_verzoek_verzuim and self.termijn_verzoek_verzuim > timedelta(days=0)):
         
-        datum_einde_verzoek_verzuim = self.datum_verzoek_verzuim + self.termijn_verzoek_verzuim
-        datum_start_opschorten = max(self.datum_verzoek_verzuim, self.datum_einde_bezwaartermijn)
+        einddatum_verzoek_verzuim = self.datum_verzoek_verzuim + self.termijn_verzoek_verzuim
+        startdatum_opschorten = max(self.datum_verzoek_verzuim, self.einddatum_indieningstermijn)
 
         if (self.datum_herstel_verzuim == None):
-          termijn_opgeschort = datum_einde_verzoek_verzuim - datum_start_opschorten
+          beslistermijn_opgeschort = einddatum_verzoek_verzuim - startdatum_opschorten
         else:
-          termijn_opgeschort = min(self.datum_herstel_verzuim, datum_einde_verzoek_verzuim) - datum_start_opschorten
+          beslistermijn_opgeschort = min(self.datum_herstel_verzuim, einddatum_verzoek_verzuim) - startdatum_opschorten
 
-      return Result("Artikel 7:10 lid 2 Awb", termijn_opgeschort, "Termijn opschorting",)
+      return Legislation(
+        origin = "Artikel 7:10 lid 2 Awb", 
+        result = beslistermijn_opgeschort, 
+        explanation = "Termijn opschorting",
+        ) 
     
   @dataclass
   class Lid3:
     """
     Dataclass voor artikel 7:10 lid 3 Awb
     """
-    termijn_verdagen: timedelta = timedelta(days=0) # de termijn voor het verdagen
+    beslistermijn_verdagen: timedelta = timedelta(days=0) # de termijn voor het verdagen
 
     @property
-    def termijn_verdaagd(self):
+    def beslistermijn_verdaagd(self):
       """
       Verdaagt de beslistermijn met ten hoogste zes weken.
       
       Geeft terug:
         timedelta: De termijn van het verdagen van de beslistermijn.
       """
-      termijn_verdaagd = min(self.termijn_verdagen, timedelta(weeks=6))
-      return Result("Artikel 7:10 lid 3 Awb", termijn_verdaagd, "Termijn verdaging",)
+      beslistermijn_verdaagd = min(self.beslistermijn_verdagen, timedelta(weeks=6))
+      return Legislation(
+        origin = "Artikel 7:10 lid 3 Awb", 
+        result = beslistermijn_verdaagd,
+        explanation = "Termijn verdaging",
+      )
 
   @dataclass
   class Lid4:
@@ -123,7 +151,7 @@ class Artikel7_10:
     termijn_verder_uitstel: timedelta = timedelta(days=0)
 
     @property
-    def termijn_verder_uitgesteld(self):
+    def beslistermijn_verder_uitgesteld(self):
       """
       Stelt de beslistermijn uit zodra aan de voorwaarden van onderdeel a, b of c wordt voldaan.
       
@@ -131,7 +159,16 @@ class Artikel7_10:
         timedelta: Het verdere uitstel van de beslistermijn.
       """
       if (self.onderdeel_a.instemming_alle_belanghebbenden or (self.onderdeel_b.instemming_indiener and self.onderdeel_b.andere_belanghebbende_niet_geschaad) or self.onderdeel_c.naleving_wettelijke_procedurevoorschriften):
-        termijn_verder_uitgesteld = self.termijn_mogelijk_verder_uitstel
+        beslistermijn_verder_uitgesteld = self.termijn_verder_uitstel
       elif (self.onderdeel_a.instemming_alle_belanghebbenden is False and  (self.onderdeel_b.instemming_indiener and self.onderdeel_b.andere_belanghebbende_niet_geschaad) is False and  self.onderdeel_c.naleving_wettelijke_procedurevoorschriften is False):
-        termijn_verder_uitgesteld = timedelta(days=0)
-      return Result("Artikel 7:10 lid 4 Awb", termijn_verder_uitgesteld, "Termijn verder uitstel",)
+        beslistermijn_verder_uitgesteld = timedelta(days=0)
+      
+      return Legislation(
+        origin = "Artikel 7:10 lid 4 Awb",
+        result = beslistermijn_verder_uitgesteld, 
+        explanation = "Termijn verder uitstel",)
+
+  lid_1: Lid1 = None
+  lid_2: Lid2 = None
+  lid_3: Lid3 = None
+  lid_4: Lid4 = None

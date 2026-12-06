@@ -7,13 +7,16 @@ Slechts container en omvat dus geen properties of methods.
 
 #### Lid1
 **Properties**
-- _datum_einde_bezwaartermijn_: Datum waarop de termijn voor het indienen van een bezwaarschrift is verstreken (date).
+- _einddatum_indieningstermijn_bezwaar_: Datum waarop de termijn voor het indienen van een bezwaarschrift is verstreken (date).
 - _commissie_ingesteld_: Indien een commissie als bedoeld in artikel 7:13 is ingesteld (bool).
-- _termijn_beslissing_bezwaar_: Termijn voor de beslissing op bezwaar (Result).
+- _beslistermijn_: Termijn voor de beslissing op bezwaar (Result).
+
+**Methods**
+- _einddatum_beslistermijn_: Einddatum voor de beslissing op bezwaar (Result).
 
 #### Lid2
 **Properties**
-- _datum_einde_bezwaartermijn_: Datum waarop de termijn voor het indienen van een bezwaarschrift is verstreken (date).
+- _einddatum_indieningstermijn_: Datum waarop de termijn voor het indienen van een bezwaarschrift is verstreken (date).
 - _datum_verzoek_verzuim_: Datum waarop de indiender is verzocht een verzuim als bedoeld in artikel 6:6 Awb te herstellen (date).
 - _termijn_verzoek_verzuim_: Termijn voor het herstel van het verzuim (timedelta)
 - _datum_herstel_verzuim_: Datum waarop het verzuim is hersteld (date).

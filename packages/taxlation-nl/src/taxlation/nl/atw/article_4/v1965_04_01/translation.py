@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 
 #import taxlation
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel4: 
@@ -23,7 +23,7 @@ class Artikel4:
     omschrijving_wettelijke_termijn: str # eenheid van de in een wet gestelde termijn (uur, dag, week, maand, jaar)
 
     @property
-    def uitgezonderde_termijn_omschrijving(self) -> Result:
+    def uitgezonderde_termijn_omschrijving(self) -> Legislation:
       """
       Onderdeel is van toepassing indien de wettelijke termijn specifiek is geformuleerd.
       
@@ -37,14 +37,20 @@ class Artikel4:
         (self.wettelijke_termijn > (begindatum_wettelijke_termijn + relativedelta(months=3) - begindatum_wettelijke_termijn) and self.omschrijving_wettelijke_termijn == 'maand') or
         (self.wettelijke_termijn >= (begindatum_wettelijke_termijn + relativedelta(year=1) - begindatum_wettelijke_termijn) and self.omschrijving_wettelijke_termijn == 'jaar')
       ):
-        return Result( "Artikel 4 onderdeel a Atw", True, "Termijn omschrijving uitgezonderd voor de Algemene termijnenwet.")
+        return Legislation(
+          origin = "Artikel 4 onderdeel a Atw", 
+          result = True,
+          explanation = "Termijn omschrijving uitgezonderd voor de Algemene termijnenwet.")
       else:
-        return Result("Artikel 4 onderdeel a Atw", False, "Termijn omschrijving is niet uitgezonderd voor de Algemene termijnenwet.")
+        return Legislation(
+          origin = "Artikel 4 onderdeel a Atw", 
+          result = False, 
+          explanation = "Termijn omschrijving is niet uitgezonderd voor de Algemene termijnenwet.")
 
   onderdeel_a: OnderdeelA = None # dataclass OnderdeelA
 
   @property   
-  def wet_geldt_niet(self) -> Result:
+  def wet_geldt_niet(self) -> Legislation:
     """
       Laat verlengde termijnen niet van toepassing zijn indien onderdeel a van toepassing is.
 
@@ -52,6 +58,17 @@ class Artikel4:
         bool: True als wet niet geldt voor de termijn.
       """
     if (self.onderdeel_a.uitgezonderde_termijn_omschrijving.result == True):
-      return Result("Artikel 4 Atw", True, "De Algemene termijnenwet geldt niet voor het termijn.", (self.onderdeel_a.uitgezonderde_termijn_omschrijving,))
+      return Legislation(
+        origin = "Artikel 4 Atw", 
+        result = True,
+        explanation = "De Algemene termijnenwet geldt niet voor het termijn.", 
+        trail= (self.onderdeel_a.uitgezonderde_termijn_omschrijving)
+        )
     else:
-      return Result("Artikel 4 Atw", False, "De Algemene termijnenwet geldt voor het termijn.", (self.onderdeel_a.uitgezonderde_termijn_omschrijving,))
+      return Legislation(
+        origin = "Artikel 4 Atw", 
+        result = False, 
+        explanation = "De Algemene termijnenwet geldt voor het termijn.", 
+        trail =(self.onderdeel_a.uitgezonderde_termijn_omschrijving)
+        )
+  

@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from dataclasses import dataclass
 
 #import taxlation
-from taxlation.core.result import Result
+from taxlation.core.outcome import Legislation
 
 @dataclass
 class Artikel3:
@@ -45,7 +45,11 @@ class Artikel3:
         date(self.jaar, 5, 5) # vijfde mei
       ]
 
-      return Result("Artikel 3 lid 1 Atw", algemeen_erkende_feestdagen, "Algemeen erkende feestdagen in de zin van deze wet.")
+      return Legislation(
+        origin = "Artikel 3 lid 1 Atw", 
+        result = algemeen_erkende_feestdagen,
+        explanation ="Algemeen erkende feestdagen in de zin van deze wet."
+        )
     
   @dataclass
   class Lid2:
@@ -68,7 +72,11 @@ class Artikel3:
       eerste_paasdag = Artikel3.datum_eerste_paasdag(self.jaar)
       goede_vrijdag = [eerste_paasdag - timedelta(days=2)]
   
-      return Result("Artikel 3 lid 2 Atw", goede_vrijdag, "Goede vrijdag wordt met de algemeen erkende feestdagen gelijkgesteld.")
+      return Legislation(
+        origin = "Artikel 3 lid 2 Atw",
+        result = goede_vrijdag, 
+        explanation = "Goede vrijdag wordt met de algemeen erkende feestdagen gelijkgesteld."
+        )
      
   @dataclass
   class Lid3:
@@ -98,7 +106,11 @@ class Artikel3:
         if (dag.year == self.jaar):
           bereik_gelijkstelling_feestdagen.append(dag)
 
-      return Result("Artikel 3 lid 3 Atw", bereik_gelijkstelling_feestdagen, "Bepaalde dagen die voor de toepassing van deze wet met algemeen erkende feestdagen zijn gelijkgesteld.")
+      return Legislation(
+        origin = "Artikel 3 lid 3 Atw",
+        result = bereik_gelijkstelling_feestdagen,
+        explanation = "Bepaalde dagen die voor de toepassing van deze wet met algemeen erkende feestdagen zijn gelijkgesteld."
+        )
 
 
   lid_1: Lid1 = None
